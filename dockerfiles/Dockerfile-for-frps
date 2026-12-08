@@ -5,7 +5,9 @@ WORKDIR /building
 
 RUN make frps
 
-FROM alpine:3.24.3
+FROM alpine:3.24.4
+
+RUN apk upgrade --no-cache libssl3 libcrypto3
 
 COPY --from=building /building/bin/frps /usr/bin/frps
 
