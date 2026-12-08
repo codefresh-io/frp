@@ -1,0 +1,30 @@
+go.mod
+  h_86ffe77adf8985 20
+dockerfiles/Dockerfile-for-frpc
+  s_dc58a93a10cb85::t_3e3e98a70db077 8-10
+dockerfiles/Dockerfile-for-frps
+  s_dc58a93a10cb85::t_db841fbf5f86f2 8-10
+go.sum
+  s_dc58a93a10cb85::t_446827baf017da 322-323
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "91ec79f88b7a63e2f556370a1fa991d1bcf41468",
+  "prompts": {},
+  "humans": {
+    "h_86ffe77adf8985": {
+      "author": "andrii-codefresh <andrii@codefresh.io>"
+    }
+  },
+  "sessions": {
+    "s_dc58a93a10cb85": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "22b73b26-8746-413e-a3d3-5af653ae6589",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "andrii-codefresh <andrii@codefresh.io>"
+    }
+  }
+}
