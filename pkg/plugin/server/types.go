@@ -35,6 +35,7 @@ type LoginContent struct {
 	msg.Login
 
 	ClientAddress string `json:"client_address,omitempty"`
+	XForwardedFor string `json:"x_forwarded_for,omitempty"`
 }
 
 type UserInfo struct {

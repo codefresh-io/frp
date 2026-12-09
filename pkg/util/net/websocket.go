@@ -1,10 +1,12 @@
 package net
 
 import (
+	"context"
 	"errors"
 	"net"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"golang.org/x/net/websocket"
 )
@@ -16,6 +18,18 @@ var (
 const (
 	FrpWebsocketPath = "/~!frp"
 )
+
+type xForwardedForKey struct{}
+
+func NewContextWithXForwardedFor(ctx context.Context, xForwardedFor string) context.Context {
+	return context.WithValue(ctx, xForwardedForKey{}, xForwardedFor)
+}
+
+// XForwardedForFromContext returns all X-Forwarded-For header values of the websocket upgrade request, joined by ", ".
+func XForwardedForFromContext(ctx context.Context) string {
+	v, _ := ctx.Value(xForwardedForKey{}).(string)
+	return v
+}
 
 type WebsocketListener struct {
 	ln       net.Listener
@@ -38,7 +52,8 @@ func NewWebsocketListener(ln net.Listener) (wl *WebsocketListener) {
 		conn := WrapCloseNotifyConn(c, func() {
 			close(notifyCh)
 		})
-		wl.acceptCh <- conn
+		xForwardedFor := strings.Join(c.Request().Header.Values("X-Forwarded-For"), ", ")
+		wl.acceptCh <- NewContextConn(NewContextWithXForwardedFor(context.Background(), xForwardedFor), conn)
 		<-notifyCh
 	}))
 

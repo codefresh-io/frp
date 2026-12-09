@@ -334,10 +334,19 @@ func (svr *Service) handleConnection(ctx context.Context, conn net.Conn) {
 
 	switch m := rawMsg.(type) {
 	case *msg.Login:
+		// Assign the run id before the plugin hook so that plugins can correlate Login with later ops.
+		if m.RunID == "" {
+			if m.RunID, err = util.RandID(); err != nil {
+				conn.Close()
+				return
+			}
+		}
+
 		// server plugin hook
 		content := &plugin.LoginContent{
 			Login:         *m,
 			ClientAddress: conn.RemoteAddr().String(),
+			XForwardedFor: frpNet.XForwardedForFromContext(ctx),
 		}
 		retContent, err := svr.pluginManager.Login(content)
 		if err == nil {
@@ -389,7 +398,7 @@ func (svr *Service) HandleListener(l net.Listener) {
 		}
 		// inject xlog object into net.Conn context
 		xl := xlog.New()
-		ctx := context.Background()
+		ctx := frpNet.NewContextFromConn(c)
 
 		c = frpNet.NewContextConn(xlog.NewContext(ctx, xl), c)
 
