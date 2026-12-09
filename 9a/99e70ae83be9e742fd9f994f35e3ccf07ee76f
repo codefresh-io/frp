@@ -1,0 +1,29 @@
+test/e2e/plugin/server.go
+  s_083229f901e4f0::t_4544236f0e6508 80-130
+pkg/plugin/server/types.go
+  s_083229f901e4f0::t_3d2ab581b5ad0a 38
+pkg/plugin/server/types_test.go
+  s_083229f901e4f0::t_ae69abde1dbe26 1-22
+pkg/util/net/websocket.go
+  s_083229f901e4f0::t_41d389dcb1a4b7 4,9,22-33,55-56
+pkg/util/net/websocket_test.go
+  s_083229f901e4f0::t_ee1fab44f440c5 1-53
+server/service.go
+  s_083229f901e4f0::t_d81848032970fc 337-344,349,401
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9a99e70ae83be9e742fd9f994f35e3ccf07ee76f",
+  "prompts": {},
+  "sessions": {
+    "s_083229f901e4f0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "99b548e4-88f4-4d33-bdef-2f9d77599e75",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Denys Melnyk <denis.melnyk@octopus.com>"
+    }
+  }
+}
