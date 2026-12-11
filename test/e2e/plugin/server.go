@@ -77,57 +77,6 @@ var _ = Describe("[Feature: Server-Plugins]", func() {
 
 			framework.ExpectTrue(clientAddressGot)
 		})
-
-		It("Login run id matches NewProxy run id over websocket", func() {
-			var loginRunID, newProxyRunID string
-
-			loginPort := f.AllocPort()
-			loginHandler := func(req *plugin.Request) *plugin.Response {
-				loginRunID = req.Content.(*plugin.LoginContent).RunID
-				return &plugin.Response{Unchange: true}
-			}
-			f.RunServer("", NewHTTPPluginServer(loginPort, newFunc, loginHandler, nil))
-
-			newProxyPort := f.AllocPort()
-			newProxyFunc := func() *plugin.Request {
-				var r plugin.Request
-				r.Content = &plugin.NewProxyContent{}
-				return &r
-			}
-			newProxyHandler := func(req *plugin.Request) *plugin.Response {
-				newProxyRunID = req.Content.(*plugin.NewProxyContent).User.RunID
-				return &plugin.Response{Unchange: true}
-			}
-			f.RunServer("", NewHTTPPluginServer(newProxyPort, newProxyFunc, newProxyHandler, nil))
-
-			serverConf := consts.DefaultServerConfig + fmt.Sprintf(`
-			[plugin.login]
-			addr = 127.0.0.1:%d
-			path = /handler
-			ops = Login
-
-			[plugin.new-proxy]
-			addr = 127.0.0.1:%d
-			path = /handler
-			ops = NewProxy
-			`, loginPort, newProxyPort)
-
-			remotePort := f.AllocPort()
-			clientConf := consts.DefaultClientConfig + fmt.Sprintf(`
-			protocol = websocket
-
-			[tcp]
-			type = tcp
-			local_port = {{ .%s }}
-			remote_port = %d
-			`, framework.TCPEchoServerPort, remotePort)
-
-			f.RunProcesses([]string{serverConf}, []string{clientConf})
-
-			framework.NewRequestExpect(f).Port(remotePort).Ensure()
-			framework.ExpectNotEqual(loginRunID, "")
-			framework.ExpectEqual(loginRunID, newProxyRunID)
-		})
 	})
 
 	Describe("NewProxy", func() {

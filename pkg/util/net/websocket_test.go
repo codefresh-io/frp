@@ -8,15 +8,15 @@ import (
 	"golang.org/x/net/websocket"
 )
 
-func TestWebsocketListenerKeepsXForwardedFor(t *testing.T) {
+func TestWebsocketListenerAppendsPeerToXForwardedFor(t *testing.T) {
 	tests := []struct {
 		name    string
 		headers []string
 		want    string
 	}{
-		{name: "no header", want: ""},
-		{name: "single header", headers: []string{"203.0.113.7"}, want: "203.0.113.7"},
-		{name: "multiple headers", headers: []string{"10.0.0.1, 10.0.0.2", "203.0.113.7"}, want: "10.0.0.1, 10.0.0.2, 203.0.113.7"},
+		{name: "no header", want: "127.0.0.1"},
+		{name: "single header", headers: []string{"203.0.113.7"}, want: "203.0.113.7, 127.0.0.1"},
+		{name: "multiple headers", headers: []string{"6.6.6.6, 10.0.0.2", "203.0.113.7"}, want: "6.6.6.6, 10.0.0.2, 203.0.113.7, 127.0.0.1"},
 	}
 
 	for _, tt := range tests {

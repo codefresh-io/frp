@@ -25,7 +25,8 @@ func NewContextWithXForwardedFor(ctx context.Context, xForwardedFor string) cont
 	return context.WithValue(ctx, xForwardedForKey{}, xForwardedFor)
 }
 
-// XForwardedForFromContext returns all X-Forwarded-For header values of the websocket upgrade request, joined by ", ".
+// XForwardedForFromContext returns the X-Forwarded-For of the websocket upgrade request with the
+// address of the peer that sent it appended, as an HTTP proxy would forward it.
 func XForwardedForFromContext(ctx context.Context) string {
 	v, _ := ctx.Value(xForwardedForKey{}).(string)
 	return v
@@ -52,7 +53,7 @@ func NewWebsocketListener(ln net.Listener) (wl *WebsocketListener) {
 		conn := WrapCloseNotifyConn(c, func() {
 			close(notifyCh)
 		})
-		xForwardedFor := strings.Join(c.Request().Header.Values("X-Forwarded-For"), ", ")
+		xForwardedFor := appendForwardedFor(c.Request().Header.Values("X-Forwarded-For"), c.Request().RemoteAddr)
 		wl.acceptCh <- NewContextConn(NewContextWithXForwardedFor(context.Background(), xForwardedFor), conn)
 		<-notifyCh
 	}))
@@ -64,6 +65,14 @@ func NewWebsocketListener(ln net.Listener) (wl *WebsocketListener) {
 
 	go wl.server.Serve(ln)
 	return
+}
+
+func appendForwardedFor(xForwardedFor []string, remoteAddr string) string {
+	peer, _, err := net.SplitHostPort(remoteAddr)
+	if err != nil {
+		peer = remoteAddr
+	}
+	return strings.Join(append(xForwardedFor, peer), ", ")
 }
 
 func ListenWebsocket(bindAddr string, bindPort int) (*WebsocketListener, error) {
