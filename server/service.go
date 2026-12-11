@@ -342,7 +342,7 @@ func (svr *Service) handleConnection(ctx context.Context, conn net.Conn) {
 		retContent, err := svr.pluginManager.Login(content)
 		if err == nil {
 			m = &retContent.Login
-			err = svr.RegisterControl(conn, m)
+			err = svr.RegisterControl(conn, m, frpNet.XForwardedForFromContext(ctx))
 		}
 
 		// If login failed, send error message there.
@@ -389,7 +389,7 @@ func (svr *Service) HandleListener(l net.Listener) {
 		}
 		// inject xlog object into net.Conn context
 		xl := xlog.New()
-		ctx := context.Background()
+		ctx := frpNet.NewContextFromConn(c)
 
 		c = frpNet.NewContextConn(xlog.NewContext(ctx, xl), c)
 
@@ -433,7 +433,7 @@ func (svr *Service) HandleListener(l net.Listener) {
 	}
 }
 
-func (svr *Service) RegisterControl(ctlConn net.Conn, loginMsg *msg.Login) (err error) {
+func (svr *Service) RegisterControl(ctlConn net.Conn, loginMsg *msg.Login, xForwardedFor string) (err error) {
 	// If client's RunID is empty, it's a new client, we just create a new controller.
 	// Otherwise, we check if there is one controller has the same run id. If so, we release previous controller and start new one.
 	if loginMsg.RunID == "" {
@@ -444,6 +444,8 @@ func (svr *Service) RegisterControl(ctlConn net.Conn, loginMsg *msg.Login) (err 
 	}
 
 	ctx := frpNet.NewContextFromConn(ctlConn)
+	// with tcp_mux the control stream does not carry the websocket upgrade context
+	ctx = frpNet.NewContextWithXForwardedFor(ctx, xForwardedFor)
 	xl := xlog.FromContextSafe(ctx)
 	xl.AppendPrefix(loginMsg.RunID)
 	ctx = xlog.NewContext(ctx, xl)
