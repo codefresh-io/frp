@@ -29,6 +29,7 @@ import (
 	frpErr "github.com/fatedier/frp/pkg/errors"
 	"github.com/fatedier/frp/pkg/msg"
 	plugin "github.com/fatedier/frp/pkg/plugin/server"
+	frpNet "github.com/fatedier/frp/pkg/util/net"
 	"github.com/fatedier/frp/pkg/util/util"
 	"github.com/fatedier/frp/pkg/util/version"
 	"github.com/fatedier/frp/pkg/util/xlog"
@@ -444,7 +445,8 @@ func (ctl *Control) manager() {
 						Metas: ctl.loginMsg.Metas,
 						RunID: ctl.loginMsg.RunID,
 					},
-					NewProxy: *m,
+					NewProxy:      *m,
+					XForwardedFor: frpNet.XForwardedForFromContext(ctl.ctx),
 				}
 				var remoteAddr string
 				retContent, err := ctl.pluginManager.NewProxy(content)

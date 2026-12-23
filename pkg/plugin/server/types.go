@@ -46,6 +46,8 @@ type UserInfo struct {
 type NewProxyContent struct {
 	User UserInfo `json:"user"`
 	msg.NewProxy
+
+	XForwardedFor string `json:"x_forwarded_for,omitempty"`
 }
 
 type CloseProxyContent struct {
